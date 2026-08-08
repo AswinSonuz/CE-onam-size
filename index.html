@@ -109,8 +109,11 @@
       width: auto;
       object-fit: contain;
     }
+
     @media (max-width: 480px) {
-      .logo-slot img { height: 96px; }
+      .logo-slot img {
+        height: 96px;
+      }
     }
 
     .eyebrow {
@@ -297,6 +300,18 @@
       cursor: not-allowed;
     }
 
+    .net-error {
+      font-size: 13px;
+      color: #B3261E;
+      text-align: center;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .net-error.show {
+      display: block;
+    }
+
     .error {
       font-size: 12.5px;
       color: #B3261E;
@@ -433,18 +448,24 @@
       object-fit: contain;
       animation: logoPulse 1.6s ease-in-out infinite;
     }
+
     @media (max-width: 480px) {
-      .loader-logo img { height: 120px; }
+      .loader-logo img {
+        height: 120px;
+      }
     }
 
     @keyframes logoPulse {
-      0%, 100% {
+
+      0%,
+      100% {
         transform: scale(1);
-        filter: drop-shadow(0 0 6px rgba(185,143,44,0.5)) drop-shadow(0 0 14px rgba(185,143,44,0.25));
+        filter: drop-shadow(0 0 6px rgba(185, 143, 44, 0.5)) drop-shadow(0 0 14px rgba(185, 143, 44, 0.25));
       }
+
       50% {
         transform: scale(1.06);
-        filter: drop-shadow(0 0 14px rgba(185,143,44,0.85)) drop-shadow(0 0 28px rgba(185,143,44,0.45));
+        filter: drop-shadow(0 0 14px rgba(185, 143, 44, 0.85)) drop-shadow(0 0 28px rgba(185, 143, 44, 0.45));
       }
     }
 
@@ -665,6 +686,7 @@
 
           <button type="submit" class="submit-btn">Submit response</button>
         </form>
+        <p id="netError" class="net-error"></p>
         <p class="foot-note">Onam Ashamsakal — Dept. of Civil Engineering</p>
         <p class="foot-note">AswinSonuzz developments</p>
       </div>
@@ -684,17 +706,24 @@
   </div>
 
   <script>
+    // ===== Google Sheets integration =====
+    // Paste your Apps Script Web App URL below (see README / implementation plan)
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwtp_-Y1VofY0ENSqVg4Cpu_N4HZhyzxEI7uXOLMeSN-F6ZHr8BiP-ai1TPfYL8ZNTY/exec';
+
     const form = document.getElementById('onamForm');
     const cardTop = document.getElementById('cardTop');
     const cardBody = document.getElementById('cardBody');
     const successPanel = document.getElementById('successPanel');
     const summaryBox = document.getElementById('summaryBox');
+    const submitBtn = form.querySelector('.submit-btn');
+    const netError = document.getElementById('netError');
 
     function clearErrors() {
       document.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+      netError.classList.remove('show');
     }
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
       clearErrors();
 
@@ -709,26 +738,38 @@
 
       if (!valid) return;
 
-      const record = { name, section, size: sizeInput.value, submittedAt: new Date().toISOString() };
+      const record = { name, section, size: sizeInput.value };
 
-      // Stores responses locally in this browser for demo purposes.
-      // Replace this block with a real backend call (e.g. Google Sheets API,
-      // a form endpoint, or your own server) before going live.
+      // Disable button and show loading state
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+
       try {
-        const existing = JSON.parse(localStorage.getItem('onamResponses') || '[]');
-        existing.push(record);
-        localStorage.setItem('onamResponses', JSON.stringify(existing));
-      } catch (err) { /* storage unavailable, ignore for demo */ }
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' }, // Apps Script requires text/plain to avoid CORS preflight
+          body: JSON.stringify(record)
+        });
+        const json = await res.json();
+        if (json.result !== 'success') throw new Error(json.error || 'Unknown error');
 
-      summaryBox.innerHTML = `
-      <div><span>Name</span><span>${escapeHtml(record.name)}</span></div>
-      <div><span>Section</span><span>${escapeHtml(record.section)}</span></div>
-      <div><span>Size</span><span>${escapeHtml(record.size)}</span></div>
-    `;
+        // Show success panel
+        summaryBox.innerHTML = `
+          <div><span>Name</span><span>${escapeHtml(record.name)}</span></div>
+          <div><span>Section</span><span>${escapeHtml(record.section)}</span></div>
+          <div><span>Size</span><span>${escapeHtml(record.size)}</span></div>
+        `;
+        cardTop.classList.add('hide');
+        cardBody.classList.add('hide');
+        successPanel.classList.add('show');
 
-      cardTop.classList.add('hide');
-      cardBody.classList.add('hide');
-      successPanel.classList.add('show');
+      } catch (err) {
+        netError.textContent = 'Could not save your response. Please check your connection and try again.';
+        netError.classList.add('show');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit response';
+      }
     });
 
     document.getElementById('againBtn').addEventListener('click', function () {
