@@ -425,29 +425,26 @@
 
     .loader-logo {
       margin-bottom: 26px;
-      animation: logoPulse 1.6s ease-in-out infinite;
     }
 
     .loader-logo img {
       height: 100px;
       width: auto;
       object-fit: contain;
+      animation: logoPulse 1.6s ease-in-out infinite;
     }
     @media (max-width: 480px) {
       .loader-logo img { height: 120px; }
     }
 
     @keyframes logoPulse {
-
-      0%,
-      100% {
+      0%, 100% {
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.08);
+        filter: drop-shadow(0 0 6px rgba(185,143,44,0.5)) drop-shadow(0 0 14px rgba(185,143,44,0.25));
       }
-
       50% {
-        transform: scale(1.05);
-        box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+        transform: scale(1.06);
+        filter: drop-shadow(0 0 14px rgba(185,143,44,0.85)) drop-shadow(0 0 28px rgba(185,143,44,0.45));
       }
     }
 
