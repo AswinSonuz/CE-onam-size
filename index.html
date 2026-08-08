@@ -105,9 +105,12 @@
     }
 
     .logo-slot img {
-      height: 64px;
+      height: 80px;
       width: auto;
       object-fit: contain;
+    }
+    @media (max-width: 480px) {
+      .logo-slot img { height: 96px; }
     }
 
     .eyebrow {
@@ -426,9 +429,12 @@
     }
 
     .loader-logo img {
-      height: 76px;
+      height: 100px;
       width: auto;
       object-fit: contain;
+    }
+    @media (max-width: 480px) {
+      .loader-logo img { height: 120px; }
     }
 
     @keyframes logoPulse {
