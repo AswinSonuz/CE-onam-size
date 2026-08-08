@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -530,26 +530,39 @@
 
       if (!valid) return;
 
-      const record = { name, section, size: sizeInput.value };
+      const now = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+      const record = {
+        name: name,
+        section: section,
+        size: sizeInput.value,
+        Name: name,
+        Section: section,
+        Size: sizeInput.value,
+        timestamp: now,
+        Timestamp: now
+      };
+
+      const params = new URLSearchParams(record).toString();
+      const targetUrl = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + params;
 
       // Disable button and show loading state
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending\u2026';
 
       try {
-        // mode:'no-cors' is required for Apps Script from a static page
-        await fetch(SCRIPT_URL, {
+        // mode:'no-cors' sends query params + JSON body to cover all Apps Script implementations
+        await fetch(targetUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(record)
+          body: JSON.stringify({ name, section, size: sizeInput.value, timestamp: now })
         });
 
         // Show success panel
         summaryBox.innerHTML = `
-          <div><span>Name</span><span>${escapeHtml(record.name)}</span></div>
-          <div><span>Section</span><span>${escapeHtml(record.section)}</span></div>
-          <div><span>Size</span><span>${escapeHtml(record.size)}</span></div>
+          <div><span>Name</span><span>${escapeHtml(name)}</span></div>
+          <div><span>Section</span><span>${escapeHtml(section)}</span></div>
+          <div><span>Size</span><span>${escapeHtml(sizeInput.value)}</span></div>
         `;
         cardTop.classList.add('hide');
         cardBody.classList.add('hide');
